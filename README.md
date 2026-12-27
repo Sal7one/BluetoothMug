@@ -1,35 +1,42 @@
 # Still
 
-Still is an Android companion for Ember mugs and a working example of a reusable Kotlin Multiplatform BLE session. Set a drink temperature, change the mug light, and inspect the requests behind each interaction.
+An Android companion for Ember mugs. Set a temperature, change the light and keep a separate history for each mug. The app runs on a reusable [Kotlin Multiplatform queue](pipeline/) and [Bluetooth LE session](ble/).
+
+**[Download Still 0.1.0 for Android](https://github.com/Sal7one/BluetoothMug/releases/download/v0.1.0/Still-0.1.0.apk)** · [SHA-256](https://github.com/Sal7one/BluetoothMug/releases/download/v0.1.0/Still-0.1.0.apk.sha256) · [Verify the signature](docs/releasing.md#verify-a-download) · [Release notes](CHANGELOG.md)
 
 <p align="center">
-  <img src="docs/images/night.png" width="30%" alt="Night scene and coffee preset in demo mode">
-  <img src="docs/images/dawn.png" width="30%" alt="Still connected over Android BLE to a test mug at 52 degrees">
-  <img src="docs/images/pipeline.png" width="30%" alt="Live BLE request durations and outcomes">
+  <img src="docs/images/dawn.png" width="31%" alt="Daylight scene with the coffee preset and a 52 °C live reading">
+  <img src="docs/images/porcelain.png" width="31%" alt="Porcelain mug under the aurora with Tea set to 61 °C">
+  <img src="docs/images/pipeline.png" width="31%" alt="Android BLE operation timings including a confirmed target change">
 </p>
 
-[Explore the architecture](docs/architecture/) · [Watch the 19-second Android recording](docs/images/walkthrough.mp4) · [Reproduce the BLE test](docs/verification.md#two-android-emulators)
+[Watch the Android recording](docs/images/walkthrough.mp4) · [Explore the architecture](docs/architecture/) · [Reproduce the Bluetooth test](docs/verification.md#two-android-emulators)
 
-**Development status** — Android BLE works between two Android 15 emulators. One runs Still, the other runs our [GATT test peripheral](test-peripheral/). All screenshots are app captures. A “Live” badge here means a Bluetooth session with the test peripheral. Physical Ember hardware and firmware compatibility remain unverified.
+**Tested on Android 15 emulators.** These are app screenshots. Live sessions here use Android Bluetooth and a separate [virtual mug](test-peripheral/). Physical Ember hardware, firmware compatibility and vendor provisioning remain unverified. The supported targets are off or 49–62.5 °C. A higher existing target can prevent setup.
 
 ## Try it
 
-Build with JDK 17 and Android SDK 36. Set `ANDROID_HOME` or set `sdk.dir` in the ignored `local.properties` file. Run on Android 9 or newer.
+Install the signed APK on Android 9 or later. Still starts in **Demo**. Explore without granting Bluetooth permission. Drag the ruler or choose a preset. The large number shows the current temperature and the ruler shows the target. Tap the mug for light, finish, motion and licenses. The moon and sun change the scenery.
 
-```sh
-./gradlew :app:assembleDebug
-./gradlew :app:installDebug
-```
+1. **Connect a mug.** Disconnect other apps, put the mug in pairing mode, tap the Bluetooth badge and allow scanning. Select the mug and confirm Android pairing. Each scan lasts up to 15 seconds.
+2. **Check Live.** Still waits for discovery and initial readings. The °C/°F switch changes the display. Target and light changes use acknowledged writes and readback. Open **Pipeline** to see timings. The burst demonstration is available in Demo only.
+3. **Change mugs.** Tap the badge to open **My mugs**. Select a saved mug or scan for a new one. A switch closes the current connection. Each new session starts with fresh readings. Pending edits stay with their original session.
+4. **Disconnect.** Choose **Disconnect and return to demo**. After a dropped connection, you can start a fresh session with **Reconnect**.
 
-1. **Explore without a mug.** The app starts in Demo. Drag the ruler or choose a preset, tap the mug for its light and finish, and switch the scenery with the moon or sun. In Pipeline, run a burst to see waiting writes collapse into one.
-2. **Connect.** Tap the Bluetooth badge next to Ember Mug. Put your mug in pairing mode, allow scanning, select the device and confirm Android’s pairing dialog. If another app is connected, disconnect it first. Scanning is limited to 15 seconds per attempt.
-3. **Check the readings.** The app waits for service discovery and initial reads before showing Live. The °C/°F switch only changes the display. Target and LED changes send acknowledged writes followed by readback. No demo commands carry over. The burst tool is disabled on live devices.
-4. **Disconnect.** Tap Live to return to Demo. A lost connection closes the session and shows a reconnect option. Reconnect starts a new session.
+### One history per mug
+
+<p align="center">
+  <img src="docs/images/mugs.png" width="30%" alt="Desk connected at 52 °C with Kitchen available at 56 °C">
+  <img src="docs/images/history.png" width="30%" alt="Kitchen temperature chart, confirmed targets and battery history">
+  <img src="docs/images/night.png" width="30%" alt="Charcoal demo mug in the night theme">
+</p>
+
+Still remembers the 12 most recently connected mugs and up to 120 readings per mug on this phone. Choose **History** to rename a mug, check its chart, clear readings or forget the mug. Local names help distinguish mugs with the same Bluetooth name. Forgetting a mug leaves Android pairing intact. [Privacy and permissions](docs/privacy.md).
 
 ## On a foldable
 
 <p align="center">
-  <img src="docs/images/book.png" width="55%" alt="Pixel Fold in book posture with controls and live traffic beside the mug">
+  <img src="docs/images/book.png" width="55%" alt="Pixel Fold in book posture with controls and simulated activity beside the mug">
   <img src="docs/images/tabletop.png" width="38%" alt="Pixel Fold tabletop with the mug above the hinge and controls below">
 </p>
 
@@ -43,7 +50,7 @@ The app uses WindowManager folding features and available space. A horizontal hi
 | [ble](ble/) | Connected BLE session, capability checks, reads, acknowledged writes, subscriptions and readback | Kotlin Multiplatform |
 | [ble-android](ble-android/) | Scanning, optional bonding, discovery, GATT callbacks and teardown | Android |
 | [mug](mug/) | Ember UUIDs, advertisement and payload parsing, push events, drink state and simulated device | Kotlin Multiplatform |
-| [app](app/) | Compose, connection picker, lifecycle and pipeline inspector | Android |
+| [app](app/) | Compose, saved mugs, history, connection lifecycle and pipeline inspector | Android |
 | [test-peripheral](test-peripheral/) | Standalone emulator GATT server with independent protocol fixtures | Android test tool |
 
 [Follow a temperature change from Compose to the Android GATT callback](docs/architecture/). The [interactive HTML](docs/architecture/still.html) includes guided paths and source links. Download the raw file to run it locally.
@@ -71,8 +78,19 @@ suspend fun setBrightness(value: Int) = lane.execute("Set brightness", key = "li
 
 The worker owns the active operation. If the caller goes away, the next operation still waits for acknowledgement. A newer request with the same key replaces only waiting work. A timeout closes the lane. Use a fresh connection after a missing acknowledgement. [API details and a complete example](pipeline/README.md).
 
-## Development
+## Build from source
 
-Run `./scripts/check` for Android builds, tests and lint. On Apple Silicon with Xcode, `./scripts/check --apple` adds native tests and iOS compilation. See [AGENTS.md](AGENTS.md) for module boundaries and [the roadmap](docs/roadmap.md) for design decisions and source comparisons.
+Use JDK 17, Android SDK 36 and the included Gradle wrapper. Set `ANDROID_HOME` or put `sdk.dir` in the ignored `local.properties`. The debug app can coexist with the release.
 
-Still is an independent project with no affiliation to Ember Technologies. The repository is private, and a project license has yet to be chosen. [Asset credits](docs/design.md).
+```sh
+./gradlew :app:installDebug
+./scripts/check
+```
+
+On Apple Silicon with Xcode, `./scripts/check --apple` adds native tests and iOS compilation. See [Contributing](CONTRIBUTING.md), [module boundaries](AGENTS.md), [verification](docs/verification.md), [release builds](docs/releasing.md) and [the roadmap](docs/roadmap.md).
+
+## License and credits
+
+Still is source-available under [MIT + No Capture 1.1](LICENSE). Read its exclusions and redistribution terms before reuse. Third-party components retain their own licenses. See the [artwork and font credits](docs/design.md) and [Archify viewer notice](docs/architecture/ARCHIFY-LICENSE.txt).
+
+Still is an independent project with no affiliation to Ember Technologies.

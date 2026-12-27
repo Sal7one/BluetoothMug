@@ -1,6 +1,6 @@
 # How a temperature edit reaches the mug
 
-[Open the interactive architecture map](still.html) from a local checkout, or download the raw HTML from GitHub and open it in a browser. The viewer works offline. Source links require access to this repository. Use the guided views for connection setup, a target change and Demo. Select any component to see the relevant Kotlin lines.
+[Open the interactive architecture map](still.html) from a local checkout, or download the raw HTML from GitHub and open it in a browser. The viewer works offline. Source links require access to this repository. Use the guided views for connection setup, a target change, switching mugs and Demo. Select any component to see the relevant Kotlin lines.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark.png">
@@ -9,7 +9,7 @@
 
 ## What owns each decision
 
-1. [StillModel](../../app/src/main/kotlin/dev/sal7one/still/StillModel.kt) starts in Demo. A permitted scan and an explicit selection lead to Android bonding and service discovery. The model swaps sessions only after the initial reads succeed.
+1. [StillModel](../../app/src/main/kotlin/dev/sal7one/still/StillModel.kt) starts in Demo. It combines Android bonds and fresh scans by peer ID. An explicit switch closes the active link before bonding and discovery. The next device becomes active only after its initial reads succeed. [MugHistory](../../app/src/main/kotlin/dev/sal7one/still/MugHistory.kt) stores confirmed readings by peer ID and local names separately from the shared libraries.
 2. [DrinkSession](../../mug/src/commonMain/kotlin/dev/sal7one/mug/DrinkSession.kt) publishes a read-only stream of immutable state. It waits briefly for the ruler to settle, then asks [Mug](../../mug/src/commonMain/kotlin/dev/sal7one/mug/Mug.kt) to encode the target. The confirmed value comes from the device.
 3. [BleSession](../../ble/src/commonMain/kotlin/dev/sal7one/ble/BleSession.kt) submits one operation to [Pipeline](../../pipeline/src/commonMain/kotlin/dev/sal7one/pipeline/Pipeline.kt). The queue executes the supplied block. It holds the slot through both the acknowledged write and the readback.
 4. [AndroidLink](../../ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidLink.kt) matches GATT callbacks and forwards unsolicited notifications separately. A push can trigger a later queued read. The Android adapter owns no second scheduler.

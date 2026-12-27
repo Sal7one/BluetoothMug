@@ -4,11 +4,11 @@
   "meta": {
     "title": "Still · From a temperature change to a BLE readback",
     "locale": "en",
-    "output": ".archify/architecture-still-20261228-000244/still.html",
+    "output": ".archify/architecture-still-release-20261228-001748/still.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/Sal7one/BluetoothMug.git",
-      "revision": "90a564ddc132f74c3375b4596a4970517e359e0b"
+      "revision": "1c7c1e3f76a6bba5efadcd1dfd16dfbe12e7e65e"
     },
     "views": [
       {
@@ -50,6 +50,18 @@
           "demo"
         ],
         "note": "The simulated link uses the same queue, isolated from Android Bluetooth."
+      },
+      {
+        "id": "history",
+        "label": "Switch mugs",
+        "focus": [
+          "screen",
+          "owner",
+          "drink",
+          "radio",
+          "history"
+        ],
+        "note": "The picker remembers verified mugs. Switching cancels edits and closes the old connection before the next opens."
       }
     ],
     "legend": {
@@ -65,6 +77,9 @@
         },
         "external": {
           "label": "Virtual peer"
+        },
+        "database": {
+          "label": "On-device storage"
         }
       }
     }
@@ -87,12 +102,12 @@
         {
           "path": "app/src/main/kotlin/dev/sal7one/still/MainActivity.kt",
           "line": 86,
-          "end_line": 120
+          "end_line": 123
         },
         {
           "path": "app/src/main/kotlin/dev/sal7one/still/DevicePicker.kt",
           "line": 48,
-          "end_line": 133
+          "end_line": 168
         },
         {
           "path": "app/src/main/kotlin/dev/sal7one/still/AdaptiveMug.kt",
@@ -192,8 +207,8 @@
     {
       "id": "owner",
       "type": "frontend",
-      "label": "StillModel",
-      "sublabel": "Device selection and loss",
+      "label": "StillModel and picker",
+      "sublabel": "One active mug",
       "pos": [
         48,
         260
@@ -206,17 +221,17 @@
         {
           "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
           "line": 17,
-          "end_line": 28
+          "end_line": 84
         },
         {
           "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
-          "line": 45,
-          "end_line": 68
+          "line": 111,
+          "end_line": 180
         },
         {
-          "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
-          "line": 78,
-          "end_line": 123
+          "path": "app/src/main/kotlin/dev/sal7one/still/DevicePicker.kt",
+          "line": 48,
+          "end_line": 168
         }
       ]
     },
@@ -299,17 +314,17 @@
         {
           "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
           "line": 37,
-          "end_line": 98
+          "end_line": 118
         },
         {
           "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
-          "line": 100,
-          "end_line": 132
+          "line": 120,
+          "end_line": 152
         },
         {
           "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
-          "line": 134,
-          "end_line": 153
+          "line": 154,
+          "end_line": 173
         }
       ]
     },
@@ -374,6 +389,37 @@
           "end_line": 120
         }
       ]
+    },
+    {
+      "id": "history",
+      "label": "MugHistory",
+      "sublabel": "Private SharedPreferences",
+      "type": "database",
+      "pos": [
+        48,
+        459
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/MugHistory.kt",
+          "line": 16,
+          "end_line": 51
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/MugHistory.kt",
+          "line": 54,
+          "end_line": 88
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/MugHistory.kt",
+          "line": 105,
+          "end_line": 132
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -382,7 +428,8 @@
       "label": "Android app",
       "wraps": [
         "screen",
-        "owner"
+        "owner",
+        "history"
       ]
     },
     {
@@ -514,6 +561,12 @@
       "to": "android",
       "label": "Reply or push",
       "variant": "dashed"
+    },
+    {
+      "id": "owner-history",
+      "from": "owner",
+      "to": "history",
+      "label": "Read and save per mug"
     }
   ],
   "cards": [
@@ -521,8 +574,8 @@
       "dot": "cyan",
       "title": "Connection ownership",
       "items": [
-        "Android handles permission and pairing.",
-        "Essential reads gate Live. A lost link returns the app to a fresh demo."
+        "Switching closes the old connection before opening another.",
+        "Only verified mugs enter local history. Each of 12 mugs keeps up to 120 readings."
       ]
     },
     {
