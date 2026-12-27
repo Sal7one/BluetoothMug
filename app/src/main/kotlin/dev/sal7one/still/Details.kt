@@ -57,6 +57,7 @@ internal fun Details(
                     val cell = battery.centiCelsius?.let { "  ·  Cell ${degrees(it, false)}C" }.orEmpty()
                     Text("$source  ·  ${battery.percent}%$cell", fontSize = 14.sp, color = colors.onSurfaceVariant)
                 }
+                LicenseButton()
             } else {
                 val state by session.queue.collectAsStateWithLifecycle()
                 Inspector(state, if (model.demo) session::burst else null)

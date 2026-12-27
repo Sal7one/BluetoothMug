@@ -1,0 +1,18 @@
+Still includes AndroidX libraries, including Jetpack Compose and WindowManager,
+from the Android Open Source Project. It also uses the Kotlin standard library,
+Kotlin coroutines, serialization, AtomicFU and JetBrains annotations, plus
+Google's ListenableFuture and JSpecify annotations.
+
+These libraries are distributed under the Apache License, Version 2.0.
+The full license is available in this menu.
+
+https://android.googlesource.com/platform/frameworks/support/
+https://github.com/JetBrains/kotlin
+https://github.com/Kotlin/kotlinx.coroutines
+https://github.com/Kotlin/kotlinx.serialization
+https://github.com/Kotlin/kotlinx-atomicfu
+https://github.com/JetBrains/java-annotations
+https://github.com/google/guava
+https://github.com/jspecify/jspecify
+
+The DM Sans and Lora fonts have their own SIL Open Font License notices.

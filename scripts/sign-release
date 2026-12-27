@@ -1,0 +1,36 @@
+#!/bin/sh
+# Run after :app:assembleRelease. The keystore password arrives on stdin.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 2 ]; then
+    echo "Usage: scripts/sign-release /absolute/path/to/release.p12 alias" >&2
+    exit 2
+fi
+tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/${BUILD_TOOLS_VERSION:-36.0.0}"
+unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+test -s "$unsigned" || { echo "Run ./gradlew :app:assembleRelease first." >&2; exit 1; }
+info=$("$tools/aapt" dump badging "$unsigned")
+package=$(printf '%s\n' "$info" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+version=$(printf '%s\n' "$info" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")
+if [ "$package" != dev.sal7one.still ] || ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    echo "Unexpected application ID or release version" >&2
+    exit 1
+fi
+if printf '%s\n' "$info" | grep -Eq '^application-debuggable|android.permission.INTERNET'; then
+    echo "Unexpected debug flag or network permission" >&2
+    exit 1
+fi
+unzip -p "$unsigned" assets/licenses/LICENSE | cmp - LICENSE
+"$tools/zipalign" -c -P 16 4 "$unsigned"
+dir="build/release/v$version"
+name="Still-$version.apk"
+mkdir -p "$dir"
+temp=$(mktemp -d "$dir/.sign.XXXXXX")
+trap 'rm -f "$temp/$name" "$temp/$name.sha256"; rmdir "$temp"' EXIT
+"$tools/apksigner" sign --ks "$1" --ks-key-alias "$2" --ks-pass stdin \
+    --v4-signing-enabled false --out "$temp/$name" "$unsigned"
+"$tools/apksigner" verify --verbose --print-certs "$temp/$name"
+"$tools/zipalign" -c -P 16 4 "$temp/$name"
+(cd "$temp" && shasum -a 256 "$name" > "$name.sha256" && shasum -a 256 -c "$name.sha256")
+mv "$temp/$name" "$temp/$name.sha256" "$dir/"
+echo "Signed $dir/$name"

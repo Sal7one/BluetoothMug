@@ -3,6 +3,27 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+abstract class BundleLicense : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val license: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copyLicense() {
+        license.get().asFile.copyTo(output.file("licenses/LICENSE").get().asFile, overwrite = true)
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val bundle = tasks.register<BundleLicense>("bundle${variant.name.replaceFirstChar { it.uppercase() }}License") {
+        license.set(rootProject.layout.projectDirectory.file("LICENSE"))
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(bundle, BundleLicense::output)
+}
+
 android {
     namespace = "dev.sal7one.still"
     compileSdk = 36
@@ -13,7 +34,22 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
-    buildFeatures { compose = true }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

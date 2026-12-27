@@ -99,7 +99,7 @@ internal class AndroidLink : BluetoothGattCallback(), BleLink {
         throw denied
     }
 
-    @android.annotation.TargetApi(33)
+    @androidx.annotation.RequiresApi(33)
     private fun accepted(status: Int): Boolean = when (status) {
         BluetoothStatusCodes.SUCCESS -> true
         BluetoothStatusCodes.ERROR_MISSING_BLUETOOTH_CONNECT_PERMISSION ->

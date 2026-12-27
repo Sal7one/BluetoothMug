@@ -1,4 +1,5 @@
 <resources>
+    <color name="launcher_background">#192535</color>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#ADCEDD</item>
         <item name="android:windowLightStatusBar">true</item>

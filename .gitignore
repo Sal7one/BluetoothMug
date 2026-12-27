@@ -11,3 +11,13 @@ local.properties
 captures/
 
 /.archify/
+*.p12
+*.pfx
+*.pem
+*.key
+*.apk
+*.aab
+*.idsig
+keystore.properties
+signing.properties
+.env
