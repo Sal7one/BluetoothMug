@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Still · From a temperature change to a BLE readback",
+    "locale": "en",
+    "output": ".archify/architecture-still-20261228-000244/still.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Sal7one/BluetoothMug.git",
+      "revision": "90a564ddc132f74c3375b4596a4970517e359e0b"
+    },
+    "views": [
+      {
+        "id": "pair",
+        "label": "Connect",
+        "focus": [
+          "screen",
+          "owner",
+          "radio",
+          "android",
+          "session",
+          "drink"
+        ],
+        "note": "A selected peer must pass discovery and essential reads before the app switches to Live."
+      },
+      {
+        "id": "write",
+        "label": "Change the target",
+        "focus": [
+          "screen",
+          "drink",
+          "profile",
+          "session",
+          "queue",
+          "android",
+          "peer"
+        ],
+        "note": "A single queue slot covers both the acknowledged write and the readback."
+      },
+      {
+        "id": "offline",
+        "label": "Explore Demo",
+        "focus": [
+          "screen",
+          "drink",
+          "profile",
+          "session",
+          "queue",
+          "demo"
+        ],
+        "note": "The simulated link uses the same queue, isolated from Android Bluetooth."
+      }
+    ],
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Android app"
+        },
+        "backend": {
+          "label": "Local logic and adapters"
+        },
+        "messagebus": {
+          "label": "Operation queue"
+        },
+        "external": {
+          "label": "Virtual peer"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "screen",
+      "type": "frontend",
+      "label": "Still UI",
+      "sublabel": "Compose · phone and fold",
+      "pos": [
+        48,
+        65
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/MainActivity.kt",
+          "line": 86,
+          "end_line": 120
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/DevicePicker.kt",
+          "line": 48,
+          "end_line": 133
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/AdaptiveMug.kt",
+          "line": 27,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "id": "drink",
+      "type": "backend",
+      "label": "DrinkSession",
+      "sublabel": "Edits and measured state",
+      "pos": [
+        388,
+        65
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/DrinkSession.kt",
+          "line": 28,
+          "end_line": 56
+        },
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/DrinkSession.kt",
+          "line": 66,
+          "end_line": 101
+        },
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/DrinkSession.kt",
+          "line": 146,
+          "end_line": 205
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "type": "backend",
+      "label": "Mug",
+      "sublabel": "Ember fields and events",
+      "pos": [
+        688,
+        65
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/Mug.kt",
+          "line": 8,
+          "end_line": 56
+        },
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/EmberProfile.kt",
+          "line": 5,
+          "end_line": 18
+        },
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/Temperature.kt",
+          "line": 3,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "type": "backend",
+      "label": "DemoLink",
+      "sublabel": "In-memory mug · no radio",
+      "pos": [
+        988,
+        65
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/DemoLink.kt",
+          "line": 10,
+          "end_line": 56
+        },
+        {
+          "path": "mug/src/commonMain/kotlin/dev/sal7one/mug/DrinkSession.kt",
+          "line": 33,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "owner",
+      "type": "frontend",
+      "label": "StillModel",
+      "sublabel": "Device selection and loss",
+      "pos": [
+        48,
+        260
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
+          "line": 17,
+          "end_line": 28
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
+          "line": 45,
+          "end_line": 68
+        },
+        {
+          "path": "app/src/main/kotlin/dev/sal7one/still/StillModel.kt",
+          "line": 78,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "BleSession",
+      "sublabel": "One link per connection",
+      "pos": [
+        688,
+        260
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "ble/src/commonMain/kotlin/dev/sal7one/ble/BleSession.kt",
+          "line": 21,
+          "end_line": 46
+        },
+        {
+          "path": "ble/src/commonMain/kotlin/dev/sal7one/ble/BleSession.kt",
+          "line": 48,
+          "end_line": 66
+        },
+        {
+          "path": "ble/src/commonMain/kotlin/dev/sal7one/ble/BleSession.kt",
+          "line": 68,
+          "end_line": 98
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Pipeline",
+      "sublabel": "Single worker · 32 waiting",
+      "pos": [
+        988,
+        260
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "pipeline/src/commonMain/kotlin/dev/sal7one/pipeline/Pipeline.kt",
+          "line": 37,
+          "end_line": 60
+        },
+        {
+          "path": "pipeline/src/commonMain/kotlin/dev/sal7one/pipeline/Pipeline.kt",
+          "line": 71,
+          "end_line": 119
+        },
+        {
+          "path": "pipeline/src/commonMain/kotlin/dev/sal7one/pipeline/Pipeline.kt",
+          "line": 132,
+          "end_line": 195
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "type": "backend",
+      "label": "AndroidRadio",
+      "sublabel": "Scan and bond if needed",
+      "pos": [
+        388,
+        459
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
+          "line": 37,
+          "end_line": 98
+        },
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
+          "line": 100,
+          "end_line": 132
+        },
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidRadio.kt",
+          "line": 134,
+          "end_line": 153
+        }
+      ]
+    },
+    {
+      "id": "android",
+      "type": "backend",
+      "label": "AndroidLink",
+      "sublabel": "GATT callbacks by instance",
+      "pos": [
+        688,
+        459
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidLink.kt",
+          "line": 29,
+          "end_line": 82
+        },
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/AndroidLink.kt",
+          "line": 115,
+          "end_line": 198
+        },
+        {
+          "path": "ble-android/src/main/kotlin/dev/sal7one/ble/android/GattReplies.kt",
+          "line": 19,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "peer",
+      "type": "external",
+      "label": "Test peripheral",
+      "sublabel": "Second Android emulator",
+      "pos": [
+        988,
+        459
+      ],
+      "size": [
+        176,
+        76
+      ],
+      "sources": [
+        {
+          "path": "test-peripheral/src/main/kotlin/dev/sal7one/fixture/Peripheral.kt",
+          "line": 18,
+          "end_line": 69
+        },
+        {
+          "path": "test-peripheral/src/main/kotlin/dev/sal7one/fixture/Peripheral.kt",
+          "line": 77,
+          "end_line": 91
+        },
+        {
+          "path": "test-peripheral/src/main/kotlin/dev/sal7one/fixture/Peripheral.kt",
+          "line": 98,
+          "end_line": 120
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Android app",
+      "wraps": [
+        "screen",
+        "owner"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Kotlin Multiplatform",
+      "wraps": [
+        "drink",
+        "profile",
+        "demo",
+        "session",
+        "queue"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Android BLE adapter",
+      "wraps": [
+        "radio",
+        "android"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "screen-owner",
+      "from": "screen",
+      "to": "owner",
+      "label": "Select device",
+      "variant": "default"
+    },
+    {
+      "id": "owner-radio",
+      "from": "owner",
+      "to": "radio",
+      "label": "Scan and connect if allowed",
+      "variant": "default"
+    },
+    {
+      "id": "radio-android",
+      "from": "radio",
+      "to": "android",
+      "label": "Open GATT",
+      "variant": "default"
+    },
+    {
+      "id": "radio-session",
+      "from": "radio",
+      "to": "session",
+      "label": "After discovery",
+      "variant": "default"
+    },
+    {
+      "id": "owner-drink",
+      "from": "owner",
+      "to": "drink",
+      "label": "Demo or verified Live",
+      "variant": "default"
+    },
+    {
+      "id": "screen-drink",
+      "from": "screen",
+      "to": "drink",
+      "label": "Edit target",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "drink-screen",
+      "from": "drink",
+      "to": "screen",
+      "label": "DrinkState",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "drink-profile",
+      "from": "drink",
+      "to": "profile",
+      "label": "Set and verify",
+      "variant": "emphasis"
+    },
+    {
+      "id": "profile-session",
+      "from": "profile",
+      "to": "session",
+      "label": "Write and read",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session-queue",
+      "from": "session",
+      "to": "queue",
+      "label": "Submit work",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session-demo",
+      "from": "session",
+      "to": "demo",
+      "label": "Demo only",
+      "variant": "default"
+    },
+    {
+      "id": "session-android",
+      "from": "session",
+      "to": "android",
+      "label": "Live I/O",
+      "variant": "emphasis"
+    },
+    {
+      "id": "android-session",
+      "from": "android",
+      "to": "session",
+      "label": "Notifications",
+      "variant": "dashed"
+    },
+    {
+      "id": "android-peer",
+      "from": "android",
+      "to": "peer",
+      "label": "Virtual BLE",
+      "variant": "emphasis"
+    },
+    {
+      "id": "peer-android",
+      "from": "peer",
+      "to": "android",
+      "label": "Reply or push",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Connection ownership",
+      "items": [
+        "Android handles permission and pairing.",
+        "Essential reads gate Live. A lost link returns the app to a fresh demo."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Queue guarantees",
+      "items": [
+        "Only waiting edits with the same key can be replaced.",
+        "The session closes on a six-second operation timeout. Writes are never replayed automatically."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hardware coverage",
+      "items": [
+        "The second emulator runs an independent GATT server.",
+        "Physical mug testing and an Apple radio adapter are still pending."
+      ]
+    }
+  ]
+}

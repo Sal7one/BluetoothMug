@@ -8,7 +8,7 @@ Still is an Android companion for Ember mugs and a working example of a reusable
   <img src="docs/images/pipeline.png" width="30%" alt="Live BLE request durations and outcomes">
 </p>
 
-[Watch the 19-second Android recording](docs/images/walkthrough.mp4) · [Reproduce the BLE test](docs/verification.md#two-android-emulators)
+[Explore the architecture](docs/architecture/) · [Watch the 19-second Android recording](docs/images/walkthrough.mp4) · [Reproduce the BLE test](docs/verification.md#two-android-emulators)
 
 **Development status** — Android BLE works between two Android 15 emulators. One runs Still, the other runs our [GATT test peripheral](test-peripheral/). All screenshots are app captures. A “Live” badge here means a Bluetooth session with the test peripheral. Physical Ember hardware and firmware compatibility remain unverified.
 
@@ -45,6 +45,13 @@ The app uses WindowManager folding features and available space. A horizontal hi
 | [mug](mug/) | Ember UUIDs, advertisement and payload parsing, push events, drink state and simulated device | Kotlin Multiplatform |
 | [app](app/) | Compose, connection picker, lifecycle and pipeline inspector | Android |
 | [test-peripheral](test-peripheral/) | Standalone emulator GATT server with independent protocol fixtures | Android test tool |
+
+[Follow a temperature change from Compose to the Android GATT callback](docs/architecture/). The [interactive HTML](docs/architecture/still.html) includes guided paths and source links. Download the raw file to run it locally.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/dark.png">
+  <img src="docs/architecture/light.png" alt="Still architecture and shared Kotlin boundaries">
+</picture>
 
 Shared modules compile for JVM, macOS Arm64, iOS Arm64 and iOS Simulator Arm64. Android uses their JVM artifacts. An Apple radio adapter and Apple UI are future work.
 
