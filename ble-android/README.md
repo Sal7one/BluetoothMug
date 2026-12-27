@@ -24,6 +24,12 @@ suspend fun openDevice(
 
 The optional `phase` callback reports pairing, connecting and discovery. Pairing allows 45 seconds. Connection and service discovery share 20 seconds. Call `session.close()` or cancel the owner on teardown. Reconnect by opening a new session.
 
+## Previously paired devices
+
+Call `radio.pairedPeers()` while the picker is open to get a synchronous snapshot of Android bonds without starting a scan. Classic-only devices are excluded. Android can report an unknown device type or a missing name. Check `radio.status()` before interpreting an empty result, since an unavailable radio or revoked permission also returns an empty list.
+
+Paired devices may be out of range. These entries have no advertisement data and use `rssi = 0` for an unavailable reading. Filter by your application's saved device IDs or profile hints, and prefer a current scan result for the same ID. Pass the returned `Peer` to `connect` so Android retains the device's LE address type. If a bond or address has changed, ask the user to scan again and choose the device. Removing an app's local history leaves Android bonds intact.
+
 ## Callback behavior
 
 [AndroidLink](src/main/kotlin/dev/sal7one/ble/android/AndroidLink.kt) accepts callbacks from its own GATT object. [GattReplies](src/main/kotlin/dev/sal7one/ble/android/GattReplies.kt) matches the operation, attribute instances and descriptor UUID. Android supplies no per-request ID for identical operations. A missed deadline ends the session so a late response cannot satisfy a request on a new connection.

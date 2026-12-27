@@ -23,7 +23,7 @@ data class Peer(
     val services: Set<String>,
     val manufacturerData: Map<Int, ByteArray>,
     val paired: Boolean,
-    // Preserve the platform's LE address type when connecting to a scanned peer.
+    // Keep the platform's LE address type for both scanned and bonded devices.
     internal val scannedDevice: BluetoothDevice? = null,
 ) {
     override fun toString() = "Peer(rssi=$rssi, paired=$paired)"
@@ -51,6 +51,26 @@ class AndroidRadio(context: Context) {
         Build.VERSION.SDK_INT < 31 && !app.getSystemService(LocationManager::class.java).isLocationEnabled ->
             RadioStatus.LocationDisabled
         else -> RadioStatus.Ready
+    }
+
+    /** A snapshot of Android bonds. No scan, connection, or signal measurement is made. */
+    fun pairedPeers(): List<Peer> = try {
+        if (status() != RadioStatus.Ready) emptyList()
+        else adapter?.bondedDevices.orEmpty().mapNotNull { device ->
+            if (device.type == BluetoothDevice.DEVICE_TYPE_CLASSIC) return@mapNotNull null
+            Peer(
+                id = device.address,
+                name = device.name,
+                rssi = 0,
+                services = emptySet(),
+                manufacturerData = emptyMap(),
+                paired = true,
+                scannedDevice = device,
+            )
+        }
+    } catch (_: SecurityException) {
+        // Android can revoke access while we are reading a device's cached metadata.
+        emptyList()
     }
 
     /** Cancelling collection always stops this scan, including while choosing a device. */

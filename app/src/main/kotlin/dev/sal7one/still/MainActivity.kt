@@ -85,7 +85,8 @@ private fun Still(model: StillModel) {
     }
     val scope = rememberCoroutineScope()
     val session = model.drink
-    val drink by key(session) { session.state.collectAsStateWithLifecycle() }
+    val reading by key(session) { session.state.collectAsStateWithLifecycle() }
+    val drink = reading.copy(deviceName = model.activeName ?: reading.deviceName)
     LifecycleStartEffect(session) {
         val job = scope.launch { session.observe() }
         onStopOrDispose { job.cancel() }
@@ -101,13 +102,15 @@ private fun Still(model: StillModel) {
                             { dark = !dark }, { sheet = Sheet.Mug }, { sheet = Sheet.Devices })
                     },
                     controls = { expanded ->
-                        if (expanded) SessionHeader(drink) { sheet = Sheet.Devices }
-                        Controls(drink, session::changeTarget, session::dismissError, fahrenheit, { fahrenheit = it }, { sheet = it })
-                        if (expanded) TrafficCard(session.queue) { sheet = Sheet.Pipeline }
+                        key(session) {
+                            if (expanded) SessionHeader(drink) { sheet = Sheet.Devices }
+                            Controls(drink, session::changeTarget, session::dismissError, fahrenheit, { fahrenheit = it }, { sheet = it })
+                            if (expanded) TrafficCard(session.queue) { sheet = Sheet.Pipeline }
+                        }
                     },
                 )
                 if (sheet == Sheet.Devices) {
-                    DevicePicker(model, drink.deviceName, close = { sheet = null })
+                    DevicePicker(model, fahrenheit, close = { model.closePicker(); sheet = null })
                 } else {
                     Details(sheet, { sheet = null }, drink, session, white, { white = it }, motion, { motion = it })
                 }
@@ -151,7 +154,7 @@ private fun Readout(
     Column(Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(horizontal = if (compact) 14.dp else 20.dp).height(if (compact) 48.dp else 56.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            DeviceLabel(model.demo, devices, Modifier.weight(1f))
+            DeviceLabel(model.deviceName, devices, Modifier.weight(1f))
             val charge = model.battery
             Text(charge?.let { "${it.percent}%" } ?: "…", fontSize = 14.sp)
             Spacer(Modifier.width(5.dp))
