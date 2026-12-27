@@ -1,11 +1,14 @@
 <data-extraction-rules>
+    <!-- Android traverses shared preferences separately from root. Keep saved mugs local. -->
     <cloud-backup>
         <exclude domain="root" path="." />
+        <exclude domain="sharedpref" path="." />
         <exclude domain="device_root" path="." />
         <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="." />
+        <exclude domain="sharedpref" path="." />
         <exclude domain="device_root" path="." />
         <exclude domain="external" path="." />
     </device-transfer>
