@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+    --apple) set -- :pipeline:macosArm64Test :ble:macosArm64Test :mug:macosArm64Test \
+        :mug:compileKotlinIosArm64 :mug:compileKotlinIosSimulatorArm64 ;;
+    "") set -- ;;
+    *) echo "Usage: ./scripts/check [--apple]" >&2; exit 2 ;;
+esac
+exec ./gradlew :pipeline:jvmTest :ble:jvmTest :mug:jvmTest \
+    :ble-android:testDebugUnitTest :app:testDebugUnitTest \
+    :app:assembleDebug :test-peripheral:assembleDebug \
+    :ble-android:lintDebug :app:lintDebug :test-peripheral:lintDebug "$@"

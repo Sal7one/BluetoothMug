@@ -1,0 +1,13 @@
+/references/
+.DS_Store
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+*.jks
+*.keystore
+captures/
+
+/.archify/
